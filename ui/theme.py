@@ -259,6 +259,10 @@ def get_studio_stylesheet(dark: bool | None = None) -> str:
         background-color: {bg_card};
         border-bottom: 1px solid {border};
     }}
+    QFrame#AutoGISFooter {{
+        background-color: {bg_subtle};
+        border-top: 1px solid {border};
+    }}
     QFrame#AutoGISCard {{
         background-color: {bg_card};
         border: 1px solid {border};

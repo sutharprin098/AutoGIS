@@ -528,6 +528,14 @@ class AutoGISConfig:
         self.set_bool("dock_visible", value)
 
     @property
+    def caldrexa_promo_shown(self) -> bool:
+        return self.get_bool("caldrexa_promo_shown", False)
+
+    @caldrexa_promo_shown.setter
+    def caldrexa_promo_shown(self, value: bool) -> None:
+        self.set_bool("caldrexa_promo_shown", value)
+
+    @property
     def xerj_url(self) -> str:
         val = (self.get_str("xerj_url", "http://127.0.0.1:9200") or "http://127.0.0.1:9200").strip().rstrip("/")
         return val

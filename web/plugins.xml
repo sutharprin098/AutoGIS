@@ -1,9 +1,9 @@
 <?xml version = '1.0' encoding = 'UTF-8'?>
 <plugins>
-    <pyqgis_plugin name="AutoGIS" version="1.0.9">
+    <pyqgis_plugin name="AutoGIS" version="1.1.0">
         <description><![CDATA[Autonomous Geospatial AI Agent, IBM AssetOpsBench Infrastructure Digital Twin, Live MCP & GAS 2.0 Bridge with GeoSAM-v2, Xerj AI, VeriGeo, GeoRAG & 82 Tools]]></description>
         <about><![CDATA[AutoGIS is an open-source, standalone Autonomous Geospatial AI Agent, IBM AssetOpsBench Spatial Infrastructure Digital Twin, Live MCP & GAS 2.0 Server, and Spatial Analysis Studio for QGIS. Connect Cloud AI (Claude 3.7, Gemini 3, ChatGPT, DeepSeek, OpenRouter) or fully Offline Local AI (Ollama / LM Studio) to IBM AssetOpsBench (IoT Telemetry, FMSR Root-Cause Diagnostics, TSFM Time-Series Forecasting, Automated Maximo Geo-Work Orders), GeoSAM-v2 feature extraction, GeoRAG natural language spatial querying, Xerj AI Spatial Intelligence, VeriGeo Verification, 100+ Layer Streaming Datacubes, Satellite Change Detection, GAS 2.0 Multi-Agent Swarms, GEE, and PyQGIS workflows across 82 autonomous tools.]]></about>
-        <version>1.0.9</version>
+        <version>1.1.0</version>
         <qgis_minimum_version>3.22.0</qgis_minimum_version>
         <qgis_maximum_version>4.99.0</qgis_maximum_version>
         <homepage>https://autogis.princesite.in/</homepage>
@@ -11,7 +11,7 @@
         <icon>https://raw.githubusercontent.com/sutharprin098/AutoGIS/main/icons/icon.png</icon>
         <author_name>Prince</author_name>
         <author_email>official.princesuthar@gmail.com</author_email>
-        <download_url>https://github.com/sutharprin098/AutoGIS/releases/download/v1.0.9/AutoGIS.zip</download_url>
+        <download_url>https://github.com/sutharprin098/AutoGIS/releases/download/v1.1.0/AutoGIS.zip</download_url>
         <uploaded_by>sutharprin098</uploaded_by>
         <create_date>2026-10-28</create_date>
         <update_date>2026-11-22</update_date>

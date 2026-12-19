@@ -5,7 +5,7 @@ import os
 import time
 from typing import Any
 
-from qgis.PyQt.QtCore import Qt, QTimer, QUrl, pyqtSignal
+from qgis.PyQt.QtCore import QEvent, Qt, QTimer, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices, QPixmap
 from qgis.PyQt.QtWidgets import (
     QApplication,
@@ -18,7 +18,15 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
 )
 
-from .theme import create_autogis_pixmap, markdown_to_html
+from .theme import create_autogis_pixmap, is_dark_theme, markdown_to_html
+
+CALDREXA_URL = "https://caldrexa.vercel.app/"
+CALDREXA_FOOTER_URL = "https://caldrexa.vercel.app/?utm_source=autogis_qgis&utm_medium=footer"
+CALDREXA_POPUP_URL = "https://caldrexa.vercel.app/?utm_source=autogis_qgis&utm_medium=popup"
+CALDREXA_PROMO_TEXT = (
+    "Want automated 24×7 satellite pipelines & live web observatories? "
+    "Try Caldrexa Studio (Free Desktop App)"
+)
 
 
 class UserMessageCard(QFrame):
@@ -481,3 +489,182 @@ class WelcomeStarterCard(QFrame):
             btn.clicked.connect(lambda _=False, p=prompt: self.prompt_selected.emit(p))
             grid.addWidget(btn, i // 2, i % 2)
         col.addLayout(grid)
+
+
+class CaldrexaFooterBar(QFrame):
+    """Compact plugin footer promoting Caldrexa Studio with an external link."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setObjectName("AutoGISFooter")
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(10, 6, 10, 7)
+        layout.setSpacing(6)
+
+        dark = is_dark_theme()
+        text_color = "#94A3B8" if dark else "#64748B"
+        link_color = "#60A5FA" if dark else "#2563EB"
+
+        lbl = QLabel(self)
+        lbl.setWordWrap(True)
+        lbl.setTextFormat(Qt.TextFormat.RichText)
+        lbl.setOpenExternalLinks(True)
+        lbl.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextBrowserInteraction
+            | Qt.TextInteractionFlag.LinksAccessibleByMouse
+        )
+        lbl.setText(
+            f"Want automated 24×7 satellite pipelines &amp; live web observatories? "
+            f'<a href="{CALDREXA_FOOTER_URL}" style="color: {link_color}; font-weight: 600; '
+            f'text-decoration: none;">Try Caldrexa Studio (Free Desktop App) ↗</a>'
+        )
+        lbl.setStyleSheet(
+            f"font-size: 10.5px; line-height: 1.35; color: {text_color}; "
+            f"background: transparent; border: none;"
+        )
+        lbl.setToolTip(CALDREXA_URL)
+        layout.addWidget(lbl, 1)
+
+
+class CaldrexaPromoPopup(QFrame):
+    """Small, one-time non-blocking corner popup over the QGIS main window."""
+
+    closed = pyqtSignal()
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setObjectName("CaldrexaPromoPopup")
+        self._dismissed = False
+        self.setFixedWidth(320)
+
+        dark = is_dark_theme()
+        bg = "#1E293B" if dark else "#FFFFFF"
+        border = "#334155" if dark else "#CBD5E1"
+        title_fg = "#F8FAFC" if dark else "#0F172A"
+        body_fg = "#CBD5E1" if dark else "#475569"
+        close_fg = "#94A3B8" if dark else "#64748B"
+        close_hover_bg = "#334155" if dark else "#F1F5F9"
+        cta_bg = "#2563EB"
+        cta_hover = "#1D4ED8"
+
+        self.setStyleSheet(
+            f"""
+            QFrame#CaldrexaPromoPopup {{
+                background-color: {bg};
+                border: 1.5px solid {border};
+                border-radius: 12px;
+            }}
+            QPushButton#CaldrexaCloseBtn {{
+                background: transparent;
+                color: {close_fg};
+                border: none;
+                border-radius: 11px;
+                font-size: 15px;
+                font-weight: 700;
+                padding: 0px;
+            }}
+            QPushButton#CaldrexaCloseBtn:hover {{
+                background-color: {close_hover_bg};
+                color: {title_fg};
+            }}
+            QPushButton#CaldrexaCtaBtn {{
+                background-color: {cta_bg};
+                color: #FFFFFF;
+                border: none;
+                border-radius: 7px;
+                padding: 6px 10px;
+                font-size: 11px;
+                font-weight: 600;
+                text-align: left;
+            }}
+            QPushButton#CaldrexaCtaBtn:hover {{
+                background-color: {cta_hover};
+            }}
+            """
+        )
+
+        col = QVBoxLayout(self)
+        col.setContentsMargins(12, 10, 10, 11)
+        col.setSpacing(6)
+
+        hdr = QHBoxLayout()
+        hdr.setContentsMargins(0, 0, 0, 0)
+        hdr.setSpacing(6)
+
+        title = QLabel("Caldrexa Studio", self)
+        title.setStyleSheet(
+            f"font-size: 12px; font-weight: 800; color: {title_fg}; "
+            "background: transparent; border: none;"
+        )
+        hdr.addWidget(title)
+        hdr.addStretch(1)
+
+        close_btn = QPushButton("×", self)
+        close_btn.setObjectName("CaldrexaCloseBtn")
+        close_btn.setToolTip("Close")
+        close_btn.setFixedSize(22, 22)
+        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        close_btn.clicked.connect(self.dismiss)
+        hdr.addWidget(close_btn)
+        col.addLayout(hdr)
+
+        body = QLabel(
+            "Want automated 24×7 satellite pipelines & live web observatories?",
+            self,
+        )
+        body.setWordWrap(True)
+        body.setStyleSheet(
+            f"font-size: 11.5px; line-height: 1.35; color: {body_fg}; "
+            "background: transparent; border: none;"
+        )
+        col.addWidget(body)
+
+        cta_btn = QPushButton("Try Caldrexa Studio (Free Desktop App) ↗", self)
+        cta_btn.setObjectName("CaldrexaCtaBtn")
+        cta_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        cta_btn.setToolTip(CALDREXA_URL)
+        cta_btn.clicked.connect(self._open_link)
+        col.addWidget(cta_btn)
+
+        if parent is not None:
+            parent.installEventFilter(self)
+
+    def _open_link(self) -> None:
+        QDesktopServices.openUrl(QUrl(CALDREXA_POPUP_URL))
+
+    def _reposition(self) -> None:
+        parent = self.parentWidget()
+        if parent is None:
+            return
+        self.adjustSize()
+        margin_right = 18
+        margin_bottom = 36
+        x = max(12, parent.width() - self.width() - margin_right)
+        y = max(12, parent.height() - self.height() - margin_bottom)
+        self.move(x, y)
+
+    def show_corner(self) -> None:
+        self._reposition()
+        self.show()
+        self.raise_()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if obj is self.parentWidget() and event.type() == QEvent.Type.Resize:
+            self._reposition()
+        return super().eventFilter(obj, event)
+
+    def dismiss(self) -> None:
+        if self._dismissed:
+            return
+        self._dismissed = True
+        parent = self.parentWidget()
+        if parent is not None:
+            try:
+                parent.removeEventFilter(self)
+            except Exception as _err:
+                _ = _err
+        self.hide()
+        self.closed.emit()
+        self.deleteLater()

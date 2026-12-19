@@ -26,6 +26,7 @@ from .settings_dialog import AutoGISSettingsDialog
 from .theme import create_autogis_icon, create_autogis_pixmap, get_studio_stylesheet, set_custom_logo_path
 from .widgets import (
     AssistantMessageCard,
+    CaldrexaFooterBar,
     InlineMapCard,
     LiveStatusBanner,
     PermissionPromptCard,
@@ -115,6 +116,7 @@ class AutoGISPanel(QWidget):
         root.addWidget(self._scroll, 1)
 
         root.addWidget(self._build_composer())
+        root.addWidget(CaldrexaFooterBar(self))
 
         self._wire_engine()
 

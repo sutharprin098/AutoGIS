@@ -10,6 +10,7 @@ from .core.config import AutoGISConfig, log_info, log_warn
 from .ui.dock_panel import AutoGISDockWidget
 from .ui.settings_dialog import AutoGISSettingsDialog
 from .ui.theme import create_autogis_icon, ensure_logo_png
+from .ui.widgets import CaldrexaPromoPopup
 
 MENU_TITLE = "&AutoGIS Studio"
 SHORTCUT_KEY = "Ctrl+Shift+G"
@@ -25,6 +26,7 @@ class AutoGISPlugin:
         self.dock: AutoGISDockWidget | None = None
         self.toggle_action: QAction | None = None
         self.settings_action: QAction | None = None
+        self._promo_popup: CaldrexaPromoPopup | None = None
 
     def initGui(self) -> None:  # noqa: N802
         try:
@@ -51,13 +53,32 @@ class AutoGISPlugin:
             self.iface.addPluginToMenu(MENU_TITLE, self.settings_action)
 
         QTimer.singleShot(150, self._open_on_startup)
-        log_info("AutoGIS Studio v1.0.9 initialized successfully.")
+        log_info("AutoGIS Studio v1.1.0 initialized successfully.")
 
     def _open_on_startup(self) -> None:
         self._ensure_dock()
         if self.dock is not None and self.config.dock_visible:
             self.dock.show()
             self.dock.raise_()
+        self._maybe_show_caldrexa_popup()
+
+    def _maybe_show_caldrexa_popup(self) -> None:
+        if self.config.caldrexa_promo_shown:
+            return
+        main_win = self.iface.mainWindow() if self.iface else None
+        if main_win is None:
+            return
+        self.config.caldrexa_promo_shown = True
+        try:
+            popup = CaldrexaPromoPopup(main_win)
+            popup.closed.connect(self._on_promo_closed)
+            self._promo_popup = popup
+            popup.show_corner()
+        except Exception as exc:
+            log_warn(f"Caldrexa promo popup warning: {exc}")
+
+    def _on_promo_closed(self) -> None:
+        self._promo_popup = None
 
     def _ensure_dock(self) -> None:
         if self.dock is not None:
@@ -84,6 +105,7 @@ class AutoGISPlugin:
         else:
             self.dock.show()
             self.dock.raise_()
+            self._maybe_show_caldrexa_popup()
 
     def open_settings(self) -> None:
         if self.dock is not None and self.dock.panel is not None:
@@ -94,6 +116,13 @@ class AutoGISPlugin:
         dlg.exec()
 
     def unload(self) -> None:
+        if self._promo_popup is not None:
+            try:
+                self._promo_popup.dismiss()
+            except Exception as _err:
+                _ = _err
+            self._promo_popup = None
+
         if self.dock is not None:
             try:
                 self.dock.visibilityChanged.disconnect(self._on_visibility_changed)
