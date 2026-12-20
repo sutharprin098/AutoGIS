@@ -17,10 +17,6 @@ Execute natural language spatial workflows with **GeoSAM-v2 zero-shot segmentati
 
 [🚀 Quick Install](#-quick-install-30-seconds) • [✨ Core Features](#-core-capabilities) • [🌐 Official Website](https://autogis.princesite.in) • [📦 Releases](https://github.com/sutharprin098/AutoGIS/releases/tag/v1.0.9)
 
-<br/>
-
-<img src="docs/autogis_screenshot.png" alt="AutoGIS Studio in QGIS" width="85%" />
-
 </div>
 
 ---
